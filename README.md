@@ -75,9 +75,10 @@ serves the site next to the backend. Deploy with this script, not with a plain `
 which pushes no site version. `scripts/ensure-convex-auth.ts` runs inside the deploy: it creates
 missing auth keys in the deployment and keeps existing keys.
 
-The state of every stage is in the `alchemy-state-store` project of the Convex team `nicu`, under
-the stack name `nicu-chiciuc/score-four`. Every run needs one repository secret,
-`CONVEX_ACCESS_TOKEN`, a team access token.
+The state of every stage is in the Cloudflare account's state store (`alchemy-state-store`), under
+the stack name `nicu-chiciuc/score-four`. Every run needs the repository secrets
+`CONVEX_ACCESS_TOKEN`, a team access token, and `CLOUDFLARE_API_TOKEN`, and the repository variable
+`CLOUDFLARE_ACCOUNT_ID`.
 
 ## Important files
 
