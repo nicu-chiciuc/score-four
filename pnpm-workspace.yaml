@@ -17,6 +17,7 @@ overrides:
   undici: 7.29.1
   vite: "catalog:"
   vitest: "catalog:"
+  ws: 8.23.0
   zod: 4.6.7
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@0.2.7
