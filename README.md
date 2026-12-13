@@ -70,8 +70,11 @@ GitHub Actions runs the [Alchemy](https://alchemy.run) stack in `alchemy.run.ts`
 
 `@alchemy.run/convex` manages the project and deployments. Production owns the shared
 project. A preview reads that project from production state and creates its own deployment.
-The stack declares `Convex.Functions("Backend", { deployment, rootDir: "." })`.
-`Convex.withInitialEnv(initialAuthEnv)` creates the auth pair if both variables are absent.
+The stack passes the project root and managed variables to `Convex.Functions("Backend", …)`.
+New previews get a stage-specific RSA signing pair from `Alchemy.KeyPair`. Alchemy stores the pair
+in encrypted state and supplies `JWT_PRIVATE_KEY` and `JWKS` through `env`. Production and older
+previews keep their existing keys in Convex. The migration detects older previews from their saved
+resources.
 `ConvexHosting.withVite()` builds the frontend and uploads assets to the Hosting component.
 Only Functions pushes code.
 
@@ -87,12 +90,11 @@ forget its state entry without touching the component or its files. Remove each 
 once all stages with its old state have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `76b7f7b`. The stack uses the Convex Functions provider from
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `947e028`. Both packages
+at `7926023`. The stack uses the Convex Functions provider from
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `2100aba`. Both packages
 use [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
 the Convex API. The production and preview paths run without a shell build command.
-`scripts/ensure-convex-auth.ts` supplies the two signing variables only when both are missing.
-Local development keeps the Convex Hosting CLI and the same key-pair check.
+Only local development uses the Convex Hosting CLI and `scripts/ensure-convex-auth.ts`.
 
 Run `vp run build` before deploying. CI runs this check separately. A plain `convex deploy`
 does not upload the site.

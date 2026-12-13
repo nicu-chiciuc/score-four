@@ -30,7 +30,7 @@
   "dependencies": {
     "@auth/core": "0.41.3",
     "@convex-dev/auth": "^0.0.100",
-    "@samebase/convex-hosting": "https://pkg.pr.new/@samebase/convex-hosting@76b7f7b0514642c5580756331e6d7093929f71c5",
+    "@samebase/convex-hosting": "https://pkg.pr.new/@samebase/convex-hosting@7926023a6af02873405baa8c5f0581573de34128",
     "@tailwindcss/vite": "^4.3.0",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-start": "^1.169.4",
@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/-/4c068c78e3a071a8bc299c36e804f247909faca88a13922ee9b726167059936b.tgz",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/-/3175c1c87cd34e4add05a8d4798cbb50285948b97b63d78291210cd95df92968.tgz",
     "@alchemy.run/github": "2.0.0-beta.88",
     "@distilled.cloud/convex": "https://pkg.distilled.cloud/@distilled.cloud/convex/-/9e0d136a7b2431bfd8b2cbdabca3fefeefe22b7e16fe129fd0c67bbe4d0f58cc.tgz",
     "@effect/platform-node": "4.2.0",

@@ -1,6 +1,7 @@
-import type { CreatedResourceState } from "alchemy/State";
+import { type CreatedResourceState, inMemoryState } from "alchemy/State";
+import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
-import { readDeployment } from "./convex-state.ts";
+import { hasExistingAuth, readDeployment } from "./convex-state.ts";
 
 const preview: CreatedResourceState = {
   status: "created",
@@ -42,5 +43,34 @@ describe("Convex deployment migration", () => {
     const project = { ...preview, resourceType: "Convex.Project" };
     expect(readDeployment(project)).toBe(project);
     expect(readDeployment(undefined)).toBeUndefined();
+  });
+});
+
+describe("signing key ownership", () => {
+  const existing = (resources: Record<string, CreatedResourceState>) =>
+    Effect.runPromise(
+      hasExistingAuth("game", "preview").pipe(
+        Effect.provide(inMemoryState({ game: { preview: resources } })),
+      ),
+    );
+  const backend = { ...preview, resourceType: "Convex.Functions", attr: { envNames: [] } };
+  it("keeps production and older previews outside key management", async () => {
+    expect(await Effect.runPromise(hasExistingAuth("game", "prod"))).toBe(true);
+    expect(await existing({ Site: { ...preview, resourceType: "ConvexHosting.Vite" } })).toBe(true);
+    expect(await existing({ Backend: backend })).toBe(true);
+  });
+  it("declares the same key resource on new previews and updates", async () => {
+    expect(await existing({})).toBe(false);
+    expect(
+      await existing({
+        Backend: backend,
+        AuthKeys: { ...preview, resourceType: "Alchemy.KeyPair" },
+      }),
+    ).toBe(false);
+  });
+  it("stops if the key resource disappeared while Backend still owns variables", async () => {
+    await expect(
+      existing({ Backend: { ...backend, attr: { envNames: ["JWT_PRIVATE_KEY", "JWKS"] } } }),
+    ).rejects.toThrow("no AuthKeys");
   });
 });

@@ -9,8 +9,8 @@ import * as Output from "alchemy/Output";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { previousSite, withPreviousDeployments } from "./scripts/convex-state.ts";
-import { initialAuthEnv } from "./scripts/ensure-convex-auth.ts";
+import { authEnv } from "./scripts/auth-env.ts";
+import { previousSite, withPreviousDeployments, hasExistingAuth } from "./scripts/convex-state.ts";
 
 /** The GitHub repository, `owner/name`: GITHUB_REPOSITORY in Actions, else the origin remote. */
 const repository =
@@ -27,7 +27,12 @@ if (repository === undefined) {
 export default Alchemy.Stack(
   repository,
   {
-    providers: Layer.mergeAll(GitHub.providers(), Convex.providers(), previousSite),
+    providers: Layer.mergeAll(
+      GitHub.providers(),
+      Convex.providers(),
+      Alchemy.KeyPairProvider(),
+      previousSite,
+    ),
     state: withRunRecord(withPreviousDeployments(Cloudflare.state())),
   },
   Effect.gen(function* () {
@@ -42,11 +47,14 @@ export default Alchemy.Stack(
       type: stage === "prod" ? "prod" : "preview",
     }).pipe(RemovalPolicy.retain(stage === "prod"));
 
+    const keys = (yield* hasExistingAuth(repository, stage))
+      ? undefined
+      : yield* Alchemy.KeyPair("AuthKeys", { algorithm: "rsa" });
     const backend = yield* Convex.Functions("Backend", {
       deployment,
       rootDir: ".",
+      env: keys ? authEnv(keys) : {},
     }).pipe(
-      Convex.withInitialEnv(initialAuthEnv),
       ConvexHosting.withVite({
         htmlHandling: "none",
         notFoundHandling: "single-page-application",
