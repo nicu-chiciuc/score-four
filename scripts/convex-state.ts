@@ -1,3 +1,5 @@
+import * as Provider from "alchemy/Provider";
+import { Resource } from "alchemy/Resource";
 import { State, type PersistedState, type StateService } from "alchemy/State";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -29,3 +31,12 @@ export const withPreviousDeployments = <E, R>(store: Layer.Layer<State, E, R>) =
       );
     }),
   ).pipe(Layer.provide(store));
+
+// The old Site resource owned no remote object. Keep its no-op delete until
+// every stage with a ConvexHosting.Vite row has migrated or closed.
+type PreviousSite = Resource<"ConvexHosting.Vite", {}, { url: string }>;
+export const previousSite = Provider.succeed(Resource<PreviousSite>("ConvexHosting.Vite"), {
+  read: ({ output }) => Effect.succeed(output),
+  reconcile: () => Effect.die("The old Site resource cannot be created."),
+  delete: () => Effect.void,
+});

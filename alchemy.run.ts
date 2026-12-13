@@ -2,14 +2,14 @@ import { execFileSync } from "node:child_process";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Convex from "@alchemy.run/convex";
 import * as GitHub from "@alchemy.run/github";
-import * as Hosting from "@samebase/convex-hosting/alchemy";
+import * as ConvexHosting from "@samebase/convex-hosting/alchemy";
 import { withRunRecord } from "@samebase/alchemy-kit/run-record";
 import * as Alchemy from "alchemy";
 import * as Output from "alchemy/Output";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { withPreviousDeployments } from "./scripts/convex-state.ts";
+import { previousSite, withPreviousDeployments } from "./scripts/convex-state.ts";
 import { initialAuthEnv } from "./scripts/ensure-convex-auth.ts";
 
 /** The GitHub repository, `owner/name`: GITHUB_REPOSITORY in Actions, else the origin remote. */
@@ -27,11 +27,7 @@ if (repository === undefined) {
 export default Alchemy.Stack(
   repository,
   {
-    providers: Layer.mergeAll(
-      GitHub.providers(),
-      Convex.providers(),
-      Hosting.providers({ initialEnv: initialAuthEnv }),
-    ),
+    providers: Layer.mergeAll(GitHub.providers(), Convex.providers(), previousSite),
     state: withRunRecord(withPreviousDeployments(Cloudflare.state())),
   },
   Effect.gen(function* () {
@@ -46,11 +42,21 @@ export default Alchemy.Stack(
       type: stage === "prod" ? "prod" : "preview",
     }).pipe(RemovalPolicy.retain(stage === "prod"));
 
-    const site = yield* Hosting.Vite("Site", {
+    const backend = yield* Convex.Functions("Backend", {
       deployment,
-      htmlHandling: "none",
-      notFoundHandling: "single-page-application",
-    });
+      rootDir: ".",
+    }).pipe(
+      Convex.withInitialEnv(initialAuthEnv),
+      ConvexHosting.withVite({
+        htmlHandling: "none",
+        notFoundHandling: "single-page-application",
+      }),
+    );
+
+    // Wait for the push before announcing the deployment's HTTP origin.
+    const url = Output.all(backend.url, deployment.siteUrl).pipe(
+      Output.map(([, siteUrl]) => siteUrl),
+    );
 
     const github = yield* GitHub.GitHubEnv;
     if (github?.pr) {
@@ -60,9 +66,9 @@ export default Alchemy.Stack(
         owner: github.owner,
         repository: github.repository,
         issueNumber: github.pr,
-        body: Output.interpolate`Preview \`${stage}\`: ${site.url}`,
+        body: Output.interpolate`Preview \`${stage}\`: ${url}`,
       }).pipe(RemovalPolicy.retain());
     }
-    return { url: site.url };
+    return { url };
   }),
 );

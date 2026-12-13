@@ -70,22 +70,25 @@ GitHub Actions runs the [Alchemy](https://alchemy.run) stack in `alchemy.run.ts`
 
 `@alchemy.run/convex` manages the project and deployments. Production owns the shared
 project. A preview reads that project from production state and creates its own deployment.
-The stack passes the deployment directly to `Hosting.Vite`.
+The stack declares `Convex.Functions("Backend", { deployment, rootDir: "." })`.
+`Convex.withInitialEnv(initialAuthEnv)` creates the auth pair if both variables are absent.
+`ConvexHosting.withVite()` builds the frontend and uploads assets to the Hosting component.
+Only Functions pushes code.
 
-Convex Hosting runs in two places. At deploy time, `Hosting.Vite` builds the client, uploads
-assets and calls Alchemy's Functions provider to push the backend. At request time, the
-component registered in `convex/convex.config.ts` stores the files and `routeAll` in
-`convex/http.ts` serves the selected version. A fresh deployment needs a push to install
-the component and a second push to serve the uploaded site. Updates push once. An unchanged
-site skips both the build and the push.
+At request time, the component mounted in `convex/convex.config.ts` stores the files and
+`routeAll` in `convex/http.ts` serves the selected version. A fresh deployment needs a push
+to install the component and a second push to serve the uploaded site. Updates push once.
+An unchanged site skips both the build and the push.
 
 For deployments created by the previous provider, `scripts/convex-state.ts` reads the saved
 `name` as `deploymentName`. This lets Alchemy find the same database. A successful deployment
-writes the native attributes. Remove the translation once all old stages have migrated or closed.
+writes the native attributes. The temporary provider for the old Site resource lets Alchemy
+forget its state entry without touching the component or its files. Remove each migration
+once all stages with its old state have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `2034fb6`. The stack uses the Convex Functions provider from
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `320b496`. Both packages
+at `76b7f7b`. The stack uses the Convex Functions provider from
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `947e028`. Both packages
 use [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
 the Convex API. The production and preview paths run without a shell build command.
 `scripts/ensure-convex-auth.ts` supplies the two signing variables only when both are missing.
