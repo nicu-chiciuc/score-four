@@ -4,6 +4,12 @@ allowBuilds:
   sharp: false
   workerd: true
 overrides:
+  # Alchemy #4244 publishes URL dependencies. Keep the two Convex builds pinned directly
+  # in package.json so pnpm can block transitive URLs. The other peers come from npm.
+  "@alchemy.run/convex>@distilled.cloud/convex": "-"
+  "@distilled.cloud/convex>@distilled.cloud/core": 1.0.0-rc.23
+  "@alchemy.run/convex>@distilled.cloud/core": 1.0.0-rc.23
+  "@alchemy.run/convex>alchemy": 2.0.0-beta.88
   "@hono/node-server": 2.0.10
   "@vitest/mocker": "^4.1.11"
   cross-spawn: 7.1.2
@@ -14,7 +20,7 @@ overrides:
   sharp: "^0.35.4"
   # GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr: oxfmt 0.60.0 (vite-plus 0.2.7) pins tinypool 2.1.0.
   tinypool: 2.1.2
-  undici: 7.29.1
+  undici: 7.30.5
   vite: "catalog:"
   vitest: "catalog:"
   ws: 8.23.0
@@ -23,6 +29,11 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@0.2.7
   vitest: 4.1.11
   vite-plus: 0.2.7
+# Resolve the provider's Distilled Convex import from the top-level preview. The copy
+# used by @samebase/alchemy-convex lacks the preview's functions API.
+hoistPattern:
+  - "*"
+  - "!@distilled.cloud/convex"
 peerDependencyRules:
   allowAny:
     - vite

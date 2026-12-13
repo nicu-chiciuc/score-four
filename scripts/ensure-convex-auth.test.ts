@@ -3,7 +3,7 @@ import process from "node:process";
 
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { buildConvexCliCommand, ensureConvexAuth } from "./ensure-convex-auth.ts";
+import { buildConvexCliCommand, ensureConvexAuth, initialAuthEnv } from "./ensure-convex-auth.ts";
 
 describe("ensure-convex-auth", () => {
   it("runs the Convex JavaScript entrypoint through Node without a shell", () => {
@@ -73,5 +73,15 @@ describe("ensure-convex-auth", () => {
     expect(calls).toEqual([
       ["env", "get", "JWT_PRIVATE_KEY", "--preview-name", "nicu-preview-smoke"],
     ]);
+  });
+});
+
+describe("auth environment for Alchemy", () => {
+  it("keeps an installed pair without returning any secret", () => {
+    expect(initialAuthEnv(new Set(["JWT_PRIVATE_KEY", "JWKS"]))).toEqual({});
+  });
+
+  it.each(["JWT_PRIVATE_KEY", "JWKS"])("refuses to replace a partial pair (%s)", (name) => {
+    expect(() => initialAuthEnv(new Set([name]))).toThrow("configured together");
   });
 });

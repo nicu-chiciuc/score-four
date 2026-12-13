@@ -101,6 +101,16 @@ function generateAuthKeys() {
   };
 }
 
+/** Local development and the Alchemy publisher use the same rule for an existing deployment. */
+export function initialAuthEnv(existing: ReadonlySet<string>): Record<string, string> {
+  const hasKey = existing.has("JWT_PRIVATE_KEY");
+  const hasJwks = existing.has("JWKS");
+  if (hasKey !== hasJwks) {
+    throw new Error("JWT_PRIVATE_KEY and JWKS must be configured together.");
+  }
+  return hasKey ? {} : generateAuthKeys();
+}
+
 async function setConvexEnv(
   name: string,
   value: string,
@@ -123,17 +133,12 @@ export async function ensureConvexAuth(
   const existingPrivateKey = await readConvexEnv("JWT_PRIVATE_KEY", env, selectionArgs, runConvex);
   const existingJwks = await readConvexEnv("JWKS", env, selectionArgs, runConvex);
 
-  if (existingPrivateKey && existingJwks) {
-    console.log("Convex Auth keys already configured.");
-    return;
+  const existing = new Set<string>();
+  if (existingPrivateKey) existing.add("JWT_PRIVATE_KEY");
+  if (existingJwks) existing.add("JWKS");
+  for (const [name, value] of Object.entries(initialAuthEnv(existing))) {
+    await setConvexEnv(name, value, env, selectionArgs, runConvex);
   }
-  if (existingPrivateKey || existingJwks) {
-    throw new Error("JWT_PRIVATE_KEY and JWKS must be configured together.");
-  }
-
-  const keys = generateAuthKeys();
-  await setConvexEnv("JWT_PRIVATE_KEY", keys.JWT_PRIVATE_KEY, env, selectionArgs, runConvex);
-  await setConvexEnv("JWKS", keys.JWKS, env, selectionArgs, runConvex);
   console.log("Convex Auth keys configured.");
 }
 

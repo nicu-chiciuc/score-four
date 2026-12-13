@@ -69,11 +69,21 @@ GitHub Actions deploys with [Alchemy](https://alchemy.run) and
   name, and comments its URL on the pull request. Closing the pull request destroys the stage and
   deletes the preview.
 
-The stack runs `pnpm run deploy` only when the functions, the build inputs, `package.json`, or the
-lockfile changed, with a deploy key that it creates for that push and deletes after it. Convex then
-serves the site next to the backend. Deploy with this script, not with a plain `npx convex deploy`,
-which pushes no site version. `scripts/ensure-convex-auth.ts` runs inside the deploy: it creates
-missing auth keys in the deployment and keeps existing keys.
+The stack keeps the existing project and deployment in `@samebase/alchemy-convex`.
+The `Site` resource from `@samebase/convex-hosting/alchemy` builds the Vite client for that
+deployment and publishes the assets and functions together. The first install pushes twice
+to install the component before uploading the files. Updates push once. An unchanged site
+skips the build and the push.
+
+The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
+at `d311b36`. The stack uses the Convex Functions provider from
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `320b496` and its matching
+Distilled package. The production and preview paths run without a shell build command.
+`scripts/ensure-convex-auth.ts` supplies the two signing variables only when both are missing.
+Local development keeps the Convex Hosting CLI and the same key-pair check.
+
+Run `vp run build` before deploying. CI runs this check separately. A plain `convex deploy`
+does not upload the site.
 
 The state of every stage is in the Cloudflare account's state store (`alchemy-state-store`), under
 the stack name `nicu-chiciuc/score-four`. Every run needs the repository secrets
@@ -85,7 +95,7 @@ the stack name `nicu-chiciuc/score-four`. Every run needs the repository secrets
 - `package.json` defines the supported development, check, build, and deploy commands.
 - `vite.config.ts` defines the TanStack Start SPA and prerender behavior.
 - `alchemy.run.ts` defines the production and preview deployments.
-- The `deploy` script in `package.json` sets the static file and SPA fallback rules.
+- The `Site` resource sets the static file and SPA fallback rules.
 - `convex/` contains the backend, schema, authentication, and generated Convex bindings.
 - `src/` contains the React application and routes.
 
