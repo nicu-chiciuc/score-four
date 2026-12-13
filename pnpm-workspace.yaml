@@ -4,8 +4,8 @@ allowBuilds:
   sharp: false
   workerd: true
 overrides:
-  # Alchemy #4244 publishes URL dependencies. Keep the two Convex builds pinned directly
-  # in package.json so pnpm can block transitive URLs. The other peers come from npm.
+  # Keep Alchemy #4244 and Distilled #2803 pinned directly in package.json so Hosting
+  # and Alchemy share one SDK and pnpm can block transitive URLs.
   "@alchemy.run/convex>@distilled.cloud/convex": "-"
   "@distilled.cloud/convex>@distilled.cloud/core": 1.0.0-rc.23
   "@alchemy.run/convex>@distilled.cloud/core": 1.0.0-rc.23

@@ -76,9 +76,10 @@ to install the component before uploading the files. Updates push once. An uncha
 skips the build and the push.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `d311b36`. The stack uses the Convex Functions provider from
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `320b496` and its matching
-Distilled package. The production and preview paths run without a shell build command.
+at `2034fb6`. The stack uses the Convex Functions provider from
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `320b496`. Both packages
+use [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
+the Convex API. The production and preview paths run without a shell build command.
 `scripts/ensure-convex-auth.ts` supplies the two signing variables only when both are missing.
 Local development keeps the Convex Hosting CLI and the same key-pair check.
 
