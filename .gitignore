@@ -30,3 +30,8 @@ convex/.tmp
 
 # Alchemy local state
 .alchemy
+
+# Functions reads ignore rules from the project root when hashing the build.
+# Neither the per-publish manifest nor local hook launchers are build inputs.
+/.convex-hosting/
+/.vite-hooks/_/
