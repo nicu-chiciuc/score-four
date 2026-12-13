@@ -29,11 +29,6 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@0.2.7
   vitest: 4.1.11
   vite-plus: 0.2.7
-# Resolve the provider's Distilled Convex import from the top-level preview. The copy
-# used by @samebase/alchemy-convex lacks the preview's functions API.
-hoistPattern:
-  - "*"
-  - "!@distilled.cloud/convex"
 peerDependencyRules:
   allowAny:
     - vite

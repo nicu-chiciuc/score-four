@@ -53,7 +53,6 @@
     "@alchemy.run/github": "2.0.0-beta.88",
     "@distilled.cloud/convex": "https://pkg.distilled.cloud/@distilled.cloud/convex/-/9e0d136a7b2431bfd8b2cbdabca3fefeefe22b7e16fe129fd0c67bbe4d0f58cc.tgz",
     "@effect/platform-node": "4.2.0",
-    "@samebase/alchemy-convex": "0.52.0",
     "@samebase/alchemy-kit": "0.12.0",
     "@tanstack/router-plugin": "^1.168.48",
     "@types/node": "^24.0.0",

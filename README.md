@@ -59,9 +59,8 @@ The core workflow runs on macOS, Linux, and Windows. See
 
 ## Deployment
 
-GitHub Actions deploys with [Alchemy](https://alchemy.run) and
-[`@samebase/alchemy-convex`](https://www.npmjs.com/package/@samebase/alchemy-convex).
-`alchemy.run.ts` is the stack, and `.github/workflows/alchemy.yml` runs it:
+GitHub Actions runs the [Alchemy](https://alchemy.run) stack in `alchemy.run.ts` through
+`.github/workflows/alchemy.yml`.
 
 - A push to `main` deploys the stage `prod`, the production deployment `insightful-crow-151`, which
   serves https://insightful-crow-151.eu-west-1.convex.site.
@@ -69,11 +68,20 @@ GitHub Actions deploys with [Alchemy](https://alchemy.run) and
   name, and comments its URL on the pull request. Closing the pull request destroys the stage and
   deletes the preview.
 
-The stack keeps the existing project and deployment in `@samebase/alchemy-convex`.
-The `Site` resource from `@samebase/convex-hosting/alchemy` builds the Vite client for that
-deployment and publishes the assets and functions together. The first install pushes twice
-to install the component before uploading the files. Updates push once. An unchanged site
-skips the build and the push.
+`@alchemy.run/convex` manages the project and deployments. Production owns the shared
+project. A preview reads that project from production state and creates its own deployment.
+The stack passes the deployment directly to `Hosting.Vite`.
+
+Convex Hosting runs in two places. At deploy time, `Hosting.Vite` builds the client, uploads
+assets and calls Alchemy's Functions provider to push the backend. At request time, the
+component registered in `convex/convex.config.ts` stores the files and `routeAll` in
+`convex/http.ts` serves the selected version. A fresh deployment needs a push to install
+the component and a second push to serve the uploaded site. Updates push once. An unchanged
+site skips both the build and the push.
+
+For deployments created by the previous provider, `scripts/convex-state.ts` reads the saved
+`name` as `deploymentName`. This lets Alchemy find the same database. A successful deployment
+writes the native attributes. Remove the translation once all old stages have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
 at `2034fb6`. The stack uses the Convex Functions provider from
