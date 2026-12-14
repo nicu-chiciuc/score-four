@@ -75,8 +75,9 @@ New previews get a stage-specific RSA signing pair from `Alchemy.KeyPair`. Alche
 in encrypted state and supplies `JWT_PRIVATE_KEY` and `JWKS` through `env`. Production and older
 previews keep their existing keys in Convex. The migration detects older previews from their saved
 resources.
+
 `ConvexHosting.withVite()` builds the frontend and uploads assets to the Hosting component.
-Only Functions pushes code.
+It uses `Convex.withPush` to decide when to push. `Convex.Functions` handles each code push.
 
 At request time, the component mounted in `convex/convex.config.ts` stores the files and
 `routeAll` in `convex/http.ts` serves the selected version. A fresh deployment needs a push
@@ -90,8 +91,8 @@ forget its state entry without touching the component or its files. Remove each 
 once all stages with its old state have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `7926023`. The stack uses the Convex Functions provider from
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `2100aba`. Both packages
+at `1993843`. The stack uses the Convex Functions provider from
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `a279b06`. Both packages
 use [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
 the Convex API. The production and preview paths run without a shell build command.
 Only local development uses the Convex Hosting CLI and `scripts/ensure-convex-auth.ts`.
