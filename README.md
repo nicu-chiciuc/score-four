@@ -77,7 +77,7 @@ previews keep their existing keys in Convex. The migration detects older preview
 resources.
 
 `ConvexHosting.withVite()` builds the frontend and uploads assets to the Hosting component.
-It uses `Convex.withPush` to decide when to push. `Convex.Functions` handles each code push.
+It uses `Convex.withPushStrategy` to schedule each push. `Convex.Functions` bundles and deploys the code.
 
 At request time, the component mounted in `convex/convex.config.ts` stores the files and
 `routeAll` in `convex/http.ts` serves the selected version. A fresh deployment needs a push
@@ -91,8 +91,8 @@ forget its state entry without touching the component or its files. Remove each 
 once all stages with its old state have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `1993843`. The stack uses the Convex Functions provider from
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `a279b06`. Both packages
+at `d69b771`. The stack uses the Convex Functions provider from
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `930cd39`. Both packages
 use [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
 the Convex API. The production and preview paths run without a shell build command.
 Only local development uses the Convex Hosting CLI and `scripts/ensure-convex-auth.ts`.
