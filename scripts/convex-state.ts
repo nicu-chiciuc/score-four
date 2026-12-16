@@ -23,13 +23,10 @@ export const withPreviousDeployments = <E, R>(store: Layer.Layer<State, E, R>) =
     State,
     Effect.gen(function* () {
       const open = yield* State;
-      return Effect.map(
-        open,
-        (service): StateService => ({
-          ...service,
-          get: (request) => service.get(request).pipe(Effect.map(readDeployment)),
-        }),
-      );
+      return Effect.map(open, (service): StateService => ({
+        ...service,
+        get: (request) => service.get(request).pipe(Effect.map(readDeployment)),
+      }));
     }),
   ).pipe(Layer.provide(store));
 
