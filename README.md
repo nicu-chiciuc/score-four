@@ -91,9 +91,9 @@ forget its state entry without touching the component or its files. Remove each 
 once all stages with its old state have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `d69b771`. The stack uses the Convex Functions provider from
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `930cd39`. Both packages
-use [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
+at `d69b771`. The stack pins `alchemy` and `@alchemy.run/convex` to the same build of
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `b7311a9`. Hosting and
+the provider share [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
 the Convex API. The production and preview paths run without a shell build command.
 Only local development uses the Convex Hosting CLI and `scripts/ensure-convex-auth.ts`.
 
@@ -110,7 +110,7 @@ the stack name `nicu-chiciuc/score-four`. Every run needs the repository secrets
 - `package.json` defines the supported development, check, build, and deploy commands.
 - `vite.config.ts` defines the TanStack Start SPA and prerender behavior.
 - `alchemy.run.ts` defines the production and preview deployments.
-- The `Site` resource sets the static file and SPA fallback rules.
+- `ConvexHosting.withVite` on `Backend` sets the static file and SPA fallback rules.
 - `convex/` contains the backend, schema, authentication, and generated Convex bindings.
 - `src/` contains the React application and routes.
 
