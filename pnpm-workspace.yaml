@@ -10,6 +10,8 @@ overrides:
   "@distilled.cloud/convex>@distilled.cloud/core": 1.0.0-rc.23
   "@alchemy.run/convex>@distilled.cloud/core": 1.0.0-rc.23
   "@alchemy.run/convex>alchemy": 2.0.0-beta.88
+  "alchemy>@alchemy.run/node-utils": 2.0.0-beta.88
+  "alchemy>@alchemy.run/frontend-frameworks": 2.0.0-beta.88
   "@hono/node-server": 2.0.10
   "@vitest/mocker": "^4.1.11"
   cross-spawn: 7.1.2
