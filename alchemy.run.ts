@@ -30,6 +30,7 @@ export default Alchemy.Stack(
     providers: Layer.mergeAll(
       GitHub.providers(),
       Convex.providers(),
+      ConvexHosting.providers(),
       Alchemy.KeyPairProvider(),
       previousSite,
     ),
