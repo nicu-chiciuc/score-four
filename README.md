@@ -83,7 +83,8 @@ the two. `Convex.Functions` bundles and deploys the code. The stack lists `Conve
 At request time, the component mounted in `convex/convex.config.ts` stores the files and
 `routeAll` in `convex/http.ts` serves the selected version. A fresh deployment needs a push
 to install the component and a second push to serve the uploaded site. Updates push once.
-An unchanged site skips both the build and the push.
+A deploy from a clean checkout, such as a CI run, always builds and pushes. With the build of
+the same sources on disk, an unchanged site skips both.
 
 For deployments created by the previous provider, `scripts/convex-state.ts` reads the saved
 `name` as `deploymentName`. This lets Alchemy find the same database. A successful deployment
