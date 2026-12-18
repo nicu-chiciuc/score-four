@@ -59,9 +59,8 @@ The core workflow runs on macOS, Linux, and Windows. See
 
 ## Deployment
 
-GitHub Actions deploys with [Alchemy](https://alchemy.run) and
-[`@samebase/alchemy-convex`](https://www.npmjs.com/package/@samebase/alchemy-convex).
-`alchemy.run.ts` is the stack, and `.github/workflows/alchemy.yml` runs it:
+GitHub Actions runs the [Alchemy](https://alchemy.run) stack in `alchemy.run.ts` through
+`.github/workflows/alchemy.yml`.
 
 - A push to `main` deploys the stage `prod`, the production deployment `insightful-crow-151`, which
   serves https://insightful-crow-151.eu-west-1.convex.site.
@@ -69,11 +68,44 @@ GitHub Actions deploys with [Alchemy](https://alchemy.run) and
   name, and comments its URL on the pull request. Closing the pull request destroys the stage and
   deletes the preview.
 
-The stack runs `pnpm run deploy` only when the functions, the build inputs, `package.json`, or the
-lockfile changed, with a deploy key that it creates for that push and deletes after it. Convex then
-serves the site next to the backend. Deploy with this script, not with a plain `npx convex deploy`,
-which pushes no site version. `scripts/ensure-convex-auth.ts` runs inside the deploy: it creates
-missing auth keys in the deployment and keeps existing keys.
+`@alchemy.run/convex` manages the project and deployments. Production owns the shared
+project. A preview reads that project from production state and creates its own deployment.
+The stack passes the project root and managed variables to `Convex.Functions("Backend", …)`.
+New previews get a stage-specific RSA signing pair from `Alchemy.KeyPair`. Alchemy stores the pair
+in encrypted state and supplies `JWT_PRIVATE_KEY` and `JWKS` through `env`. Production and older
+previews keep their existing keys in Convex. The migration detects older previews from their saved
+resources.
+
+`ConvexHosting.withVite()` adds the resource `BackendSite`, which builds the frontend and uploads
+assets to the Hosting component. The functions import the file that it makes, so Alchemy orders
+the two. `Convex.Functions` bundles and deploys the code. The stack lists `ConvexHosting.providers()`.
+
+At request time, the component mounted in `convex/convex.config.ts` stores the files and
+`routeAll` in `convex/http.ts` serves the selected version. A fresh deployment needs a push
+to install the component and a second push to serve the uploaded site. Updates push once.
+A deploy from a clean checkout, such as a CI run, always builds and pushes. With the build of
+the same sources on disk, an unchanged site skips both.
+
+For deployments created by the previous provider, `scripts/convex-state.ts` reads the saved
+`name` as `deploymentName`. This lets Alchemy find the same database. A successful deployment
+writes the native attributes. The temporary provider for the old Site resource lets Alchemy
+forget its state entry without touching the component or its files. Remove each migration
+once all stages with its old state have migrated or closed.
+
+The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
+at `328e1f8`. The stack pins `alchemy` and `@alchemy.run/convex` to the same build of
+[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `d423787`. Hosting and
+the provider share [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
+the Convex API. The production and preview paths run without a shell build command.
+Only local development uses the Convex Hosting CLI and `scripts/ensure-convex-auth.ts`.
+
+The Alchemy preview needs its matching `@alchemy.run/node-utils` for the `trust` export.
+The Cloudflare and GitHub providers on beta.88 still import `storedValueText`, so
+`patches/alchemy.patch` exports `reveal` under that name. Remove the patch and the
+node-utils overrides when the providers and core use the same release.
+
+Run `vp run build` before deploying. CI runs this check separately. A plain `convex deploy`
+does not upload the site.
 
 The state of every stage is in the Cloudflare account's state store (`alchemy-state-store`), under
 the stack name `nicu-chiciuc/score-four`. Every run needs the repository secrets
@@ -85,7 +117,7 @@ the stack name `nicu-chiciuc/score-four`. Every run needs the repository secrets
 - `package.json` defines the supported development, check, build, and deploy commands.
 - `vite.config.ts` defines the TanStack Start SPA and prerender behavior.
 - `alchemy.run.ts` defines the production and preview deployments.
-- The `deploy` script in `package.json` sets the static file and SPA fallback rules.
+- `ConvexHosting.withVite` on `Backend` sets the static file and SPA fallback rules.
 - `convex/` contains the backend, schema, authentication, and generated Convex bindings.
 - `src/` contains the React application and routes.
 

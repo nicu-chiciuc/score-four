@@ -4,25 +4,33 @@ allowBuilds:
   sharp: false
   workerd: true
 overrides:
+  # Keep Alchemy #4244 and Distilled #2803 pinned directly in package.json so Hosting
+  # and Alchemy share one SDK and pnpm can block transitive URLs.
+  "@alchemy.run/convex>@distilled.cloud/convex": "-"
+  "@distilled.cloud/convex>@distilled.cloud/core": 1.0.0-rc.23
+  "@alchemy.run/convex>@distilled.cloud/core": 1.0.0-rc.23
+  "@alchemy.run/convex>alchemy": 2.0.0-beta.88
+  # Both consumers need the direct node-utils pin. The beta.88 copy shadows its trust export.
+  "alchemy>@alchemy.run/node-utils": "-"
+  "@alchemy.run/cloudflare-runtime>@alchemy.run/node-utils": "-"
+  "alchemy>@alchemy.run/frontend-frameworks": 2.0.0-beta.88
   "@hono/node-server": 2.0.10
-  "@vitest/mocker": "^4.1.11"
   cross-spawn: 7.1.2
   js-yaml: "^4.3.2"
   nanoid: 3.3.18
   postcss: "^8.5.23"
+  "semver@6": 6.3.2
   seroval: 1.7.1
   sharp: "^0.35.4"
-  # GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr: oxfmt 0.60.0 (vite-plus 0.2.7) pins tinypool 2.1.0.
-  tinypool: 2.1.2
-  undici: 7.29.1
+  undici: 7.30.5
   vite: "catalog:"
   vitest: "catalog:"
-  ws: 8.23.0
+  ws: 8.23.1
   zod: 4.6.7
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@0.2.7
-  vitest: 4.1.11
-  vite-plus: 0.2.7
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
+  vitest: 5.1.0
+  vite-plus: 1.5.1
 peerDependencyRules:
   allowAny:
     - vite
@@ -30,3 +38,5 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     vitest: "*"
+patchedDependencies:
+  alchemy: patches/alchemy.patch

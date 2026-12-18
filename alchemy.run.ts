@@ -1,29 +1,16 @@
-// Stage `prod` is the production deployment of the Convex project of this
-// repository. Any other stage, such as `pr-42` for a pull request, is a
-// preview deployment named after the stage, which `alchemy destroy` deletes.
-// The push is the `deploy` script: convex-hosting builds the site, sets the
-// Convex Auth keys of a new deployment, uploads the site, and pushes the
-// functions.
-//
-// The stack is named after the repository, `owner/name`. The state of every
-// stage is in the Cloudflare account's state store (`alchemy-state-store`),
-// read with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or a Cloudflare
-// login on a laptop. Every run also needs the team token CONVEX_ACCESS_TOKEN,
-// or a Convex CLI login (`npx convex login`) on a laptop; it mints the deploy
-// keys itself.
 import { execFileSync } from "node:child_process";
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as Convex from "@alchemy.run/convex";
 import * as GitHub from "@alchemy.run/github";
-import * as Convex from "@samebase/alchemy-convex";
+import * as ConvexHosting from "@samebase/convex-hosting/alchemy";
 import { withRunRecord } from "@samebase/alchemy-kit/run-record";
 import * as Alchemy from "alchemy";
 import * as Output from "alchemy/Output";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-
-/** The slug of the Convex project of this app, which predates the stack. */
-const projectSlug = "score-four";
+import { authEnv } from "./scripts/auth-env.ts";
+import { previousSite, withPreviousDeployments, hasExistingAuth } from "./scripts/convex-state.ts";
 
 /** The GitHub repository, `owner/name`: GITHUB_REPOSITORY in Actions, else the origin remote. */
 const repository =
@@ -40,41 +27,45 @@ if (repository === undefined) {
 export default Alchemy.Stack(
   repository,
   {
-    providers: Layer.mergeAll(GitHub.providers(), Convex.providers()),
-    state: withRunRecord(Cloudflare.state()),
+    providers: Layer.mergeAll(
+      GitHub.providers(),
+      Convex.providers(),
+      ConvexHosting.providers(),
+      Alchemy.KeyPairProvider(),
+      previousSite,
+    ),
+    state: withRunRecord(withPreviousDeployments(Cloudflare.state())),
   },
   Effect.gen(function* () {
     const { stage } = yield* Alchemy.Stack;
-    const source = {
-      path: "./convex",
-      command: ["node", "--run", "deploy"],
-      // The build inputs. The functions, package.json, and the lockfile are always hashed.
-      include: [
-        "src/**",
-        "public/**",
-        "scripts/**",
-        "alchemy.run.ts",
-        "vite.config.ts",
-        "tsconfig*.json",
-      ],
-    } satisfies Convex.Source;
-    // The stage `prod` owns the project, which holds the production data. With `slug`, the resource
-    // never creates or renames a project, and it keeps the default removal policy, retain:
-    // `alchemy destroy --stage prod` forgets the project, and Convex keeps it. A preview stage reads
-    // the project from the state of `prod`.
+    // Only production owns the shared project. Each PR gets its own stage-named preview.
     const project =
       stage === "prod"
-        ? yield* Convex.Project("Project", { slug: projectSlug })
+        ? yield* Convex.Project("Project", { name: "score-four", slug: "score-four" })
         : yield* Convex.Project.ref("Project", { stage: "prod" });
-    const deployment =
-      stage === "prod"
-        ? yield* Convex.Deployment("Deployment", { project, type: "prod", source })
-        : yield* Convex.Deployment("Deployment", {
-            project,
-            type: "preview",
-            name: stage,
-            source,
-          }).pipe(RemovalPolicy.destroy());
+    const deployment = yield* Convex.Deployment("Deployment", {
+      project,
+      type: stage === "prod" ? "prod" : "preview",
+    }).pipe(RemovalPolicy.retain(stage === "prod"));
+
+    const keys = (yield* hasExistingAuth(repository, stage))
+      ? undefined
+      : yield* Alchemy.KeyPair("AuthKeys", { algorithm: "rsa" });
+    const backend = yield* Convex.Functions("Backend", {
+      deployment,
+      rootDir: ".",
+      env: keys ? authEnv(keys) : {},
+    }).pipe(
+      ConvexHosting.withVite({
+        htmlHandling: "none",
+        notFoundHandling: "single-page-application",
+      }),
+    );
+
+    // Wait for the push before announcing the deployment's HTTP origin.
+    const url = Output.all(backend.url, deployment.siteUrl).pipe(
+      Output.map(([, siteUrl]) => siteUrl),
+    );
 
     const github = yield* GitHub.GitHubEnv;
     if (github?.pr) {
@@ -84,9 +75,9 @@ export default Alchemy.Stack(
         owner: github.owner,
         repository: github.repository,
         issueNumber: github.pr,
-        body: Output.interpolate`Preview \`${stage}\`: ${deployment.siteUrl}`,
+        body: Output.interpolate`Preview \`${stage}\`: ${url}`,
       }).pipe(RemovalPolicy.retain());
     }
-    return { url: deployment.siteUrl };
+    return { url };
   }),
 );
