@@ -24,6 +24,9 @@ if (repository === undefined) {
   throw new Error("Set GITHUB_REPOSITORY to owner/name: the origin remote names no repository.");
 }
 
+/** The address of production. */
+const DOMAIN = "score-four.tsx.md";
+
 export default Alchemy.Stack(
   repository,
   {
@@ -62,9 +65,19 @@ export default Alchemy.Stack(
       }),
     );
 
+    // Production also answers at its own domain. Its two DNS records on tsx.md, a CNAME to
+    // convex.domains and the TXT _convex_domains.score-four.tsx.md, are set by hand.
+    if (stage === "prod") {
+      yield* Convex.CustomDomain("Domain", {
+        deployment,
+        domain: DOMAIN,
+        requestDestination: "convexSite",
+      });
+    }
+
     // Wait for the push before announcing the deployment's HTTP origin.
     const url = Output.all(backend.url, deployment.siteUrl).pipe(
-      Output.map(([, siteUrl]) => siteUrl),
+      Output.map(([, siteUrl]) => (stage === "prod" ? `https://${DOMAIN}` : siteUrl)),
     );
 
     const github = yield* GitHub.GitHubEnv;
