@@ -4,7 +4,7 @@ allowBuilds:
   sharp: false
   workerd: true
 overrides:
-  # Keep Alchemy #4244 and Distilled #2803 pinned directly in package.json so Hosting
+  # Keep Alchemy and Distilled pinned directly in package.json so Hosting
   # and Alchemy share one SDK and pnpm can block transitive URLs.
   "@alchemy.run/convex>@distilled.cloud/convex": "-"
   "@distilled.cloud/convex>@distilled.cloud/core": 1.0.0-rc.23
