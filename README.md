@@ -95,12 +95,14 @@ forget its state entry without touching the component or its files. Remove each 
 once all stages with its old state have migrated or closed.
 
 The app pins the package built by [Convex Hosting #145](https://github.com/samebase/convex-hosting/pull/145)
-at `328e1f8`. The stack pins `alchemy` and `@alchemy.run/convex` to the same build of
-[Alchemy #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `d423787`. Hosting and
-the provider share [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) at `0505e57` for
+at `328e1f8`.
+The stack pins `alchemy`, `@alchemy.run/convex` and `@alchemy.run/node-utils` to a build of
+[Alchemy main at `edbddb6`](https://github.com/alchemy-run/alchemy/commit/edbddb6f3f5dcc3bb53d83099754279e8fed25b4).
+Hosting and the provider share [Distilled #2803](https://github.com/alchemy-run/distilled/pull/2803) for
 the Convex API. The production and preview paths run without a shell build command.
 Only local development uses the Convex Hosting CLI and `scripts/ensure-convex-auth.ts`.
 
+Alchemy preview builds expire. Switch to npm once it includes #4244.
 The Alchemy preview needs its matching `@alchemy.run/node-utils` for the `trust` export.
 The Cloudflare and GitHub providers on beta.88 still import `storedValueText`, so
 `patches/alchemy.patch` exports `reveal` under that name. Remove the patch and the
